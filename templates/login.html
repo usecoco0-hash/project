@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Login — Atlas of Insights</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<div class="login-page">
+  <div class="login-box">
+    <div class="login-top">
+      <div class="login-icon">🗺️</div>
+      <div class="login-title">Atlas of Insights</div>
+      <div class="login-sub">Superstore Intelligence Platform</div>
+    </div>
+    {% if error %}
+    <div class="login-error">⚠️ {{ error }}</div>
+    {% endif %}
+    <form method="POST" action="/login">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" type="text" name="username" placeholder="Enter username" autocomplete="username" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" name="password" placeholder="Enter password" autocomplete="current-password" required/>
+      </div>
+      <button class="login-btn" type="submit">Sign In →</button>
+    </form>
+    <div class="login-hint">
+      <b>Demo credentials</b><br/>
+      Username: <b>admin</b> · Password: <b>atlas2024</b><br/>
+      Username: <b>demo</b> · Password: <b>demo123</b>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>AI Assistant — Atlas of Insights</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<div class="app-layout">
+  {% set active="chatbot" %}{% include "_nav.html" %}
+  <div class="page-content">
+    <div class="page-header">
+      <h1 class="page-title"><span class="t1">AI</span><span class="t2">Assistant</span></h1>
+      <div class="page-meta"><p>Powered by Claude AI</p><p>Analysing <span>Superstore dataset</span></p></div>
+    </div>
+
+    <div class="chat-layout">
+      <!-- Left sidebar -->
+      <div class="chat-sidebar">
+        <div class="chat-info-card">
+          <div class="chat-info-title">🤖 About this Assistant</div>
+          <div class="chat-info-body">Atlas AI has complete knowledge of the Superstore dataset — ask anything about sales, profit, regions, customers, or products.</div>
+        </div>
+        <div class="chat-info-card">
+          <div class="chat-info-title" style="margin-bottom:10px">💬 Suggested Questions</div>
+          <div class="prompt-chips">
+            <div class="prompt-chip" onclick="fillPrompt(this)">Which category has the highest profit margin?</div>
+            <div class="prompt-chip" onclick="fillPrompt(this)">Why is the East region losing money?</div>
+            <div class="prompt-chip" onclick="fillPrompt(this)">What are the top 3 ways to improve profitability?</div>
+            <div class="prompt-chip" onclick="fillPrompt(this)">Explain the impact of discounts on profit.</div>
+            <div class="prompt-chip" onclick="fillPrompt(this)">Which sub-categories should we discontinue?</div>
+            <div class="prompt-chip" onclick="fillPrompt(this)">What seasonal trends exist in the data?</div>
+            <div class="prompt-chip" onclick="fillPrompt(this)">Compare Corporate vs Consumer segments.</div>
+            <div class="prompt-chip" onclick="fillPrompt(this)">Who are the top 5 customers by revenue?</div>
+          </div>
+        </div>
+        <div class="chat-info-card" id="apiStatusCard">
+          <div class="chat-info-title" id="apiStatusTitle" style="color:var(--muted)">⚙️ API Status</div>
+          <div class="chat-info-body" id="apiStatusBody" style="font-size:0.75rem">Checking connection…</div>
+        </div>
+      </div>
+
+      <!-- Chat main area -->
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="chat-avatar">🤖</div>
+          <div>
+            <div class="chat-name">Atlas AI Assistant</div>
+            <div class="chat-status" id="chatStatus">● Connecting…</div>
+          </div>
+          <div class="chat-api-badge" id="apiBadge">Checking…</div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg bot">
+            <div class="msg-avatar">🤖</div>
+            <div>
+              <div class="msg-bubble">
+                👋 Hello <b>{{ user }}</b>! I'm Atlas AI, ready to analyse the Superstore dataset for you.<br/><br/>
+                I can answer questions about:<br/>
+                • 📊 Sales trends and patterns<br/>
+                • 💰 Profit &amp; loss analysis<br/>
+                • 🗺️ Regional performance<br/>
+                • 📦 Product &amp; category insights<br/>
+                • 🚚 Shipping &amp; logistics<br/><br/>
+                <span id="welcomeStatus" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--muted)">Checking API connection…</span>
+              </div>
+              <div class="msg-time">Just now</div>
+            </div>
+          </div>
+
+          <div class="msg bot">
+            <div class="msg-avatar">📊</div>
+            <div>
+              <div class="msg-bubble" style="background:rgba(245,200,66,0.06);border-color:rgba(245,200,66,0.2)">
+                <b style="color:var(--gold)">Dataset loaded into context:</b><br/>
+                <span style="font-family:var(--font-mono);font-size:0.72rem;line-height:1.9;color:var(--muted)">
+                  📁 500 orders · 2014–2017<br/>
+                  💰 Total Sales: ₹90.1L · Profit: ₹2.25L<br/>
+                  👥 358 customers · 481 unique orders<br/>
+                  🏷️ 3 categories · 17 sub-categories<br/>
+                  🗺️ 4 regions · USA only<br/>
+                  ⚠️ 19.4% loss-making orders
+                </span>
+              </div>
+              <div class="msg-time">System</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chatInput"
+            placeholder="Ask anything about the Superstore data…"
+            rows="1" onkeydown="handleKey(event)"></textarea>
+          <button class="chat-send" onclick="sendMessage()" title="Send">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let conversation = [];
+let apiReady = false;
+
+// ── Check if the server has an API key configured ─────────
+async function checkApiStatus() {
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "ping" }] })
+    });
+    if (r.status === 503) {
+      setStatus(false, "API key not set");
+    } else {
+      setStatus(true, "Connected");
+    }
+  } catch {
+    setStatus(false, "Connection error");
+  }
+}
+
+function setStatus(ready, label) {
+  apiReady = ready;
+  document.getElementById("chatStatus").textContent = ready ? "● Online" : "● " + label;
+  document.getElementById("chatStatus").style.color = ready ? "var(--teal)" : "var(--coral)";
+  document.getElementById("apiBadge").textContent = ready ? "Claude AI" : label;
+  document.getElementById("apiBadge").style.background = ready ? "rgba(0,229,195,0.1)" : "rgba(255,94,94,0.1)";
+  document.getElementById("apiBadge").style.borderColor = ready ? "rgba(0,229,195,0.25)" : "rgba(255,94,94,0.25)";
+  document.getElementById("apiBadge").style.color = ready ? "var(--teal)" : "var(--coral)";
+
+  const statusTitle = document.getElementById("apiStatusTitle");
+  const statusBody  = document.getElementById("apiStatusBody");
+  if (ready) {
+    statusTitle.textContent = "✓ API Connected";
+    statusTitle.style.color = "var(--teal)";
+    statusBody.textContent  = "Claude AI is active. Ask anything about the Superstore dataset!";
+  } else {
+    statusTitle.textContent = "⚙️ API Not Connected";
+    statusTitle.style.color = "var(--gold)";
+    statusBody.innerHTML    = `Set your API key:<br/><br/>
+      <code style="background:var(--surface);padding:3px 7px;border-radius:4px;font-size:0.7rem;display:block;margin-bottom:6px">
+        export ANTHROPIC_API_KEY=sk-ant-...</code>
+      Then restart the server with <code style="background:var(--surface);padding:2px 5px;border-radius:4px;font-size:0.7rem">python app.py</code>`;
+  }
+
+  const ws = document.getElementById("welcomeStatus");
+  ws.textContent = ready
+    ? "✓ Connected — type a question below!"
+    : "⚠ API key not configured. See sidebar to enable.";
+  ws.style.color = ready ? "var(--teal)" : "var(--gold)";
+}
+
+function fillPrompt(el) {
+  document.getElementById("chatInput").value = el.textContent.trim();
+  document.getElementById("chatInput").focus();
+}
+
+function handleKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function timeStr() {
+  return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function appendMsg(role, html) {
+  const wrap  = document.getElementById("chatMessages");
+  const isBot = role === "bot";
+  const div   = document.createElement("div");
+  div.className = "msg " + role;
+  div.innerHTML = `
+    <div class="msg-avatar">${isBot ? "🤖" : "👤"}</div>
+    <div>
+      <div class="msg-bubble">${html}</div>
+      <div class="msg-time">${timeStr()}</div>
+    </div>`;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+  return div;
+}
+
+function appendTyping() {
+  const wrap = document.getElementById("chatMessages");
+  const div  = document.createElement("div");
+  div.className = "msg bot";
+  div.id = "typingIndicator";
+  div.innerHTML = `<div class="msg-avatar">🤖</div><div><div class="msg-bubble" style="opacity:0.6;font-family:var(--font-mono);font-size:0.78rem">● ● ● thinking…</div></div>`;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function formatReply(text) {
+  return escapeHtml(text)
+    .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+    .replace(/\*(.*?)\*/g, "<em>$1</em>")
+    .replace(/`([^`]+)`/g, '<code style="background:var(--surface);padding:1px 5px;border-radius:3px;font-size:0.85em">$1</code>')
+    .replace(/\n/g, "<br/>");
+}
+
+async function sendMessage() {
+  const input = document.getElementById("chatInput");
+  const text  = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  input.style.height = "auto";
+
+  appendMsg("user", escapeHtml(text));
+  conversation.push({ role: "user", content: text });
+  appendTyping();
+
+  try {
+    const r = await fetch("/api/chat", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify({ messages: conversation })
+    });
+
+    document.getElementById("typingIndicator")?.remove();
+
+    if (r.status === 503) {
+      appendMsg("bot", `<span style="color:var(--gold)">🔑 API key not configured.</span><br/><br/>
+        Run: <code style="background:var(--surface);padding:2px 6px;border-radius:4px;font-size:0.8rem">export ANTHROPIC_API_KEY=sk-ant-...</code><br/>
+        Then restart the server. See the sidebar for details.`);
+      conversation.pop();
+      return;
+    }
+
+    const data  = await r.json();
+    if (data.error) throw new Error(data.error);
+
+    const reply = data.reply;
+    appendMsg("bot", formatReply(reply));
+    conversation.push({ role: "assistant", content: reply });
+
+    if (!apiReady) setStatus(true, "Connected");
+  } catch (err) {
+    document.getElementById("typingIndicator")?.remove();
+    appendMsg("bot", `<span style="color:var(--coral)">⚠️ Error: ${escapeHtml(err.message)}</span>`);
+    conversation.pop();
+  }
+}
+
+// Auto-resize textarea
+document.getElementById("chatInput").addEventListener("input", function() {
+  this.style.height = "auto";
+  this.style.height = Math.min(this.scrollHeight, 120) + "px";
+});
+
+// Check API on load
+checkApiStatus();
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard — Atlas of Insights</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  {% set active="dashboard" %}{% include "_nav.html" %}
+  <div class="page-content">
+    <div class="page-header">
+      <h1 class="page-title"><span class="t1">Sales</span><span class="t2">Intelligence</span></h1>
+      <div class="page-meta"><p>Dataset: <span>Sample Superstore</span></p><p>Records: <span>500 rows · 2014–2017</span></p><p>Currency: <span>₹ INR</span></p></div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-group"><span class="filter-label">Region</span>
+        <select class="filter-select" id="fRegion"><option value="All">All Regions</option>{% for r in regions %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select>
+      </div>
+      <div class="filter-divider"></div>
+      <div class="filter-group"><span class="filter-label">Year</span>
+        <select class="filter-select" id="fYear"><option value="All">All Years</option>{% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}</select>
+      </div>
+      <div class="filter-divider"></div>
+      <div class="filter-group"><span class="filter-label">Segment</span>
+        <select class="filter-select" id="fSegment"><option value="All">All Segments</option>{% for s in segments %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+      </div>
+      <div class="filter-divider"></div>
+      <div class="spinner" id="spinner"></div>
+    </div>
+
+    <div class="insight-alert"><span style="font-size:1.1rem">⚡</span><span id="insightText" style="font-size:0.8rem">Loading insights…</span></div>
+
+    <div class="section-label">Key Performance Indicators</div>
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--c:var(--gold)"><div class="kpi-glow"></div><div class="kpi-icon">₹</div><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="kSales">—</div><div class="kpi-sub">Gross Sales (INR)</div></div>
+      <div class="kpi-card" style="--c:var(--teal)"><div class="kpi-glow"></div><div class="kpi-icon">📈</div><div class="kpi-label">Net Profit</div><div class="kpi-value" id="kProfit">—</div><div class="kpi-sub" id="kMargin">Margin: —</div></div>
+      <div class="kpi-card" style="--c:var(--blue)"><div class="kpi-glow"></div><div class="kpi-icon">📦</div><div class="kpi-label">Total Orders</div><div class="kpi-value" id="kOrders">—</div><div class="kpi-sub" id="kQty">Units: —</div></div>
+      <div class="kpi-card" style="--c:var(--purple)"><div class="kpi-glow"></div><div class="kpi-icon">👥</div><div class="kpi-label">Customers</div><div class="kpi-value" id="kCustomers">—</div><div class="kpi-sub">Unique buyers</div></div>
+      <div class="kpi-card" style="--c:var(--coral)"><div class="kpi-glow"></div><div class="kpi-icon">🔻</div><div class="kpi-label">Loss Rate</div><div class="kpi-value" id="kLoss">—</div><div class="kpi-sub" id="kShip">Avg ship: —</div></div>
+    </div>
+
+    <div class="insight-ribbons">
+      <div class="ribbon-card"><div class="ribbon-icon" style="--ic:rgba(245,200,66,0.1);--c2:var(--gold)">💡</div><div><div class="ribbon-title">Top Revenue Driver</div><div class="ribbon-desc" id="r1">Technology leads in sales but its profit is negative — needs pricing review.</div></div></div>
+      <div class="ribbon-card"><div class="ribbon-icon" style="--ic:rgba(255,94,94,0.1);--c2:var(--coral)">📉</div><div><div class="ribbon-title">Discount Impact</div><div class="ribbon-desc" id="r2">Discounts &gt;40% destroy profit. Correlation: <b>−0.26</b> between discount &amp; profit.</div></div></div>
+      <div class="ribbon-card"><div class="ribbon-icon" style="--ic:rgba(0,229,195,0.1);--c2:var(--teal)">🏆</div><div><div class="ribbon-title">Best Region</div><div class="ribbon-desc" id="r3">South region achieves best profit margin despite lower volume. Most efficient region.</div></div></div>
+    </div>
+
+    <div class="section-label">Revenue Trends</div>
+    <div class="charts-row row-2">
+      <div class="chart-card" style="--accent-line:rgba(245,200,66,0.35)"><div class="chart-head"><div><div class="chart-title">Quarterly Sales &amp; Profit Trend</div><div class="chart-desc">Seasonal patterns across 2014–2017</div></div><div class="chart-badge">Line · Dual</div></div><div class="chart-wrap h260"><canvas id="cTrend"></canvas></div></div>
+      <div class="chart-card" style="--accent-line:rgba(77,166,255,0.35)"><div class="chart-head"><div><div class="chart-title">Category Performance</div><div class="chart-desc">Sales vs profit by product category</div></div><div class="chart-badge">Grouped Bar</div></div><div class="chart-wrap h260"><canvas id="cCategory"></canvas></div></div>
+    </div>
+
+    <div class="section-label">Segment · Logistics · Region</div>
+    <div class="charts-row row-3">
+      <div class="chart-card" style="--accent-line:rgba(167,139,250,0.35)"><div class="chart-head"><div><div class="chart-title">Region Sales vs Profit</div><div class="chart-desc">Which region delivers best ROI?</div></div><div class="chart-badge">Grouped Bar</div></div><div class="chart-wrap h240"><canvas id="cRegion"></canvas></div></div>
+      <div class="chart-card" style="--accent-line:rgba(0,229,195,0.35)"><div class="chart-head"><div><div class="chart-title">Customer Segment</div><div class="chart-desc">Sales share by segment</div></div><div class="chart-badge">Donut</div></div><div class="chart-wrap h240"><canvas id="cSegment"></canvas></div></div>
+      <div class="chart-card" style="--accent-line:rgba(251,146,60,0.35)"><div class="chart-head"><div><div class="chart-title">Ship Mode</div><div class="chart-desc">Order distribution</div></div><div class="chart-badge">Polar Area</div></div><div class="chart-wrap h240"><canvas id="cShipMode"></canvas></div></div>
+    </div>
+
+    <div class="section-label">Sub-Category Profit Analysis</div>
+    <div class="charts-row row-full">
+      <div class="chart-card" style="--accent-line:rgba(52,211,153,0.35)"><div class="chart-head"><div><div class="chart-title">Profit by Sub-Category (All 17)</div><div class="chart-desc">Green = profitable · Red = loss-making · Machines is the biggest drag (₹−5.99L)</div></div><div class="chart-badge">Horizontal Bar</div></div><div class="chart-wrap h300"><canvas id="cSubcat"></canvas></div></div>
+    </div>
+
+    <div class="section-label">Geography · Customers · Pricing</div>
+    <div class="charts-row row-2">
+      <div class="chart-card" style="--accent-line:rgba(245,200,66,0.35)"><div class="chart-head"><div><div class="chart-title">Top 8 States by Revenue</div><div class="chart-desc">New York &amp; California dominate</div></div><div class="chart-badge">Bar</div></div><div class="chart-wrap h240"><canvas id="cStates"></canvas></div></div>
+      <div class="chart-card" style="--accent-line:rgba(167,139,250,0.35)"><div class="chart-head"><div><div class="chart-title">Top 8 Customers</div><div class="chart-desc">High-value accounts for retention</div></div><div class="chart-badge">Bar</div></div><div class="chart-wrap h240"><canvas id="cCustomers"></canvas></div></div>
+    </div>
+    <div class="charts-row row-2">
+      <div class="chart-card" style="--accent-line:rgba(255,94,94,0.35)"><div class="chart-head"><div><div class="chart-title">Discount → Avg Profit Relationship</div><div class="chart-desc">How discounting erodes margins</div></div><div class="chart-badge">Line</div></div><div class="chart-wrap h220"><canvas id="cDiscount"></canvas></div></div>
+      <div class="chart-card" style="--accent-line:rgba(77,166,255,0.35)"><div class="chart-head"><div><div class="chart-title">Monthly Order Volume</div><div class="chart-desc">Q4 seasonality spike</div></div><div class="chart-badge">Bar</div></div><div class="chart-wrap h220"><canvas id="cMonthly"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+Chart.defaults.color='#5a6082';Chart.defaults.font.family="'JetBrains Mono',monospace";Chart.defaults.font.size=10;
+const G={gold:'#f5c842',teal:'#00e5c3',blue:'#4da6ff',purple:'#a78bfa',coral:'#ff5e5e',green:'#34d399',orange:'#fb923c'};
+const gl={color:'rgba(255,255,255,0.04)'};const charts={};
+function fmt(n){const a=Math.abs(n);if(a>=1e7)return'₹'+(n/1e7).toFixed(2)+'Cr';if(a>=1e5)return'₹'+(n/1e5).toFixed(1)+'L';if(a>=1e3)return'₹'+(n/1e3).toFixed(1)+'K';return'₹'+n.toFixed(0)}
+function mk(id,type,data,opts={}){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id).getContext('2d'),{type,data,options:{responsive:true,maintainAspectRatio:false,...opts}})}
+function loadData(){
+  document.getElementById('spinner').classList.add('on');
+  const r=document.getElementById('fRegion').value,y=document.getElementById('fYear').value,s=document.getElementById('fSegment').value;
+  fetch(`/chart-data?region=${encodeURIComponent(r)}&year=${encodeURIComponent(y)}&segment=${encodeURIComponent(s)}`).then(r=>r.json()).then(d=>{
+    const k=d.kpis;
+    document.getElementById('kSales').textContent=fmt(k.total_sales);
+    document.getElementById('kProfit').textContent=fmt(k.total_profit);
+    document.getElementById('kMargin').textContent='Margin: '+k.profit_margin+'%';
+    document.getElementById('kOrders').textContent=k.total_orders;
+    document.getElementById('kQty').textContent='Units: '+k.total_qty;
+    document.getElementById('kCustomers').textContent=k.total_customers;
+    document.getElementById('kLoss').textContent=k.loss_rate+'%';
+    document.getElementById('kShip').textContent='Avg ship: '+k.avg_ship_days+'d';
+    document.getElementById('insightText').innerHTML=`⚡ <b>${k.loss_rate}%</b> loss-making orders · Worst sub-cat: <b>${d.insights.worst_sub}</b> (${fmt(d.insights.worst_val)}) · Avg discount: <span style="color:var(--gold)">${k.avg_discount}%</span> · Profit margin: <span style="color:var(--teal)">${k.profit_margin}%</span>`;
+    mk('cTrend','line',{labels:d.chart_trend.labels,datasets:[{label:'Sales',data:d.chart_trend.sales,borderColor:G.gold,backgroundColor:'rgba(245,200,66,0.07)',borderWidth:2,fill:true,tension:0.4,pointBackgroundColor:G.gold,pointRadius:3},{label:'Profit',data:d.chart_trend.profit,borderColor:G.teal,backgroundColor:'rgba(0,229,195,0.05)',borderWidth:2,fill:true,tension:0.4,pointBackgroundColor:G.teal,pointRadius:3}]},{plugins:{legend:{position:'top',labels:{usePointStyle:true,padding:12}}},scales:{x:{grid:gl},y:{grid:gl,ticks:{callback:v=>fmt(v)}}}});
+    mk('cCategory','bar',{labels:d.chart_category.labels,datasets:[{label:'Sales',data:d.chart_category.sales,backgroundColor:'rgba(77,166,255,0.75)',borderRadius:6,borderSkipped:false},{label:'Profit',data:d.chart_category.profit,backgroundColor:'rgba(0,229,195,0.75)',borderRadius:6,borderSkipped:false}]},{plugins:{legend:{position:'top',labels:{usePointStyle:true,padding:12}}},scales:{x:{grid:gl},y:{grid:gl,ticks:{callback:v=>fmt(v)}}}});
+    mk('cRegion','bar',{labels:d.chart_region.labels,datasets:[{label:'Sales',data:d.chart_region.sales,backgroundColor:'rgba(167,139,250,0.8)',borderRadius:5,borderSkipped:false},{label:'Profit',data:d.chart_region.profit,backgroundColor:d.chart_region.profit.map(v=>v>=0?'rgba(52,211,153,0.8)':'rgba(255,94,94,0.8)'),borderRadius:5,borderSkipped:false}]},{plugins:{legend:{position:'top',labels:{usePointStyle:true,padding:12}}},scales:{x:{grid:gl},y:{grid:gl,ticks:{callback:v=>fmt(v)}}}});
+    mk('cSegment','doughnut',{labels:d.chart_segment.labels,datasets:[{data:d.chart_segment.values,backgroundColor:[G.teal,G.gold,G.purple],borderColor:'#111520',borderWidth:3,hoverOffset:10}]},{cutout:'62%',plugins:{legend:{position:'bottom',labels:{padding:12,usePointStyle:true,pointStyleWidth:8}}}});
+    mk('cShipMode','polarArea',{labels:d.chart_shipmode.labels,datasets:[{data:d.chart_shipmode.values,backgroundColor:['rgba(245,200,66,0.7)','rgba(0,229,195,0.7)','rgba(77,166,255,0.7)','rgba(251,146,60,0.7)'],borderColor:'#111520',borderWidth:2}]},{plugins:{legend:{position:'bottom',labels:{padding:10,usePointStyle:true}}}});
+    const sc=d.chart_subcat.values.map(v=>v>=0?'rgba(52,211,153,0.8)':'rgba(255,94,94,0.8)');
+    mk('cSubcat','bar',{labels:d.chart_subcat.labels,datasets:[{label:'Profit',data:d.chart_subcat.values,backgroundColor:sc,borderRadius:4}]},{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:gl,ticks:{callback:v=>fmt(v)}},y:{grid:{display:false}}}});
+    mk('cStates','bar',{labels:d.chart_states.labels,datasets:[{label:'Sales',data:d.chart_states.values,backgroundColor:d.chart_states.values.map((_,i)=>`hsl(${38+i*14},85%,58%)`),borderRadius:6,borderSkipped:false}]},{plugins:{legend:{display:false}},scales:{x:{grid:gl,ticks:{maxRotation:30}},y:{grid:gl,ticks:{callback:v=>fmt(v)}}}});
+    mk('cCustomers','bar',{labels:d.chart_customers.labels,datasets:[{label:'Sales',data:d.chart_customers.values,backgroundColor:'rgba(167,139,250,0.75)',borderRadius:6,borderSkipped:false}]},{plugins:{legend:{display:false}},scales:{x:{grid:gl,ticks:{maxRotation:35}},y:{grid:gl,ticks:{callback:v=>fmt(v)}}}});
+    mk('cDiscount','line',{labels:d.chart_discount.labels,datasets:[{label:'Avg Profit',data:d.chart_discount.values,borderColor:G.coral,backgroundColor:'rgba(255,94,94,0.07)',borderWidth:2,fill:true,tension:0.4,pointBackgroundColor:d.chart_discount.values.map(v=>v>=0?G.green:G.coral),pointRadius:5}]},{plugins:{legend:{display:false}},scales:{x:{grid:gl},y:{grid:gl,ticks:{callback:v=>fmt(v)}}}});
+    const mc=d.chart_monthly.values.map(v=>v>20?G.gold:v>10?G.blue:'rgba(77,166,255,0.45)');
+    mk('cMonthly','bar',{labels:d.chart_monthly.labels,datasets:[{label:'Orders',data:d.chart_monthly.values,backgroundColor:mc,borderRadius:4,borderSkipped:false}]},{plugins:{legend:{display:false}},scales:{x:{grid:gl,ticks:{maxRotation:45}},y:{grid:gl}}});
+    document.getElementById('spinner').classList.remove('on');
+  }).catch(()=>document.getElementById('spinner').classList.remove('on'));
+}
+['fRegion','fYear','fSegment'].forEach(id=>document.getElementById(id).addEventListener('change',loadData));
+loadData();
+</script>
+</body>
+</html>

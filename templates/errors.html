@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Common Errors — Atlas of Insights</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<div class="app-layout">
+  {% set active="errors" %}{% include "_nav.html" %}
+  <div class="page-content">
+    <div class="page-header">
+      <h1 class="page-title"><span class="t1">Common</span><span class="t2">Sales Errors</span></h1>
+      <div class="page-meta"><p>Mistakes to avoid</p><p>Backed by <span>data evidence</span></p></div>
+    </div>
+
+    <div class="insight-alert" style="border-color:rgba(255,94,94,0.25);background:linear-gradient(135deg,rgba(255,94,94,0.07),rgba(245,200,66,0.03))">
+      <span style="font-size:1.1rem">⚠️</span>
+      <span style="font-size:0.8rem"><b style="color:var(--coral)">19.4%</b> of orders in this dataset are loss-making. These errors explain why — and how to fix them.</span>
+    </div>
+
+    <div class="section-label">Critical Pricing Errors</div>
+    <div class="errors-list" style="margin-bottom:24px">
+
+      <div class="error-card" style="--c:var(--coral)">
+        <div class="error-icon-wrap">⚡</div>
+        <div class="error-body">
+          <div class="error-body-title">Excessive Discounting on Machines <span class="severity sev-high">● Critical</span></div>
+          <div class="error-desc">Machines sub-category has a loss of ₹5,99,558 — the worst performer in the entire dataset. Deep discounts on high-ticket items like shredders and copiers obliterate margin completely. With Machines showing a loss on nearly every discounted sale, this is the single biggest profit killer in the business.</div>
+          <div class="error-fix">Audit every Machines discount above 20%. Require manager approval for any discount on items over ₹8,300 (₹100 USD equivalent).</div>
+        </div>
+      </div>
+
+      <div class="error-card" style="--c:var(--coral)">
+        <div class="error-icon-wrap">💸</div>
+        <div class="error-body">
+          <div class="error-body-title">Blanket Discount Strategy Across All Products <span class="severity sev-high">● Critical</span></div>
+          <div class="error-desc">15.9% average discount is applied uniformly. The data shows that at 0% discount, average profit is positive; at 40%+ discount, virtually every order is a loss. There is no product-specific pricing strategy — the same discount logic is applied to a ₹250 label pack and a ₹7,500 phone.</div>
+          <div class="error-fix">Create tiered discount rules: max 10% on Technology, 20% on Furniture, 30% on Office Supplies. Never exceed 40% on any product.</div>
+        </div>
+      </div>
+
+      <div class="error-card" style="--c:var(--gold)">
+        <div class="error-icon-wrap">📉</div>
+        <div class="error-body">
+          <div class="error-body-title">Tables Sub-Category Priced Below Cost <span class="severity sev-med">● Medium</span></div>
+          <div class="error-desc">The Tables sub-category shows a net loss of ₹4,557 despite reasonable sales volume. This indicates systematic underpricing or over-discounting on a heavy, high-cost-to-ship product line. Conference tables and large furniture carry hidden logistics costs not accounted for in pricing.</div>
+          <div class="error-fix">Recalculate cost base for Tables including freight. Apply a minimum price floor that guarantees 8% margin after shipping costs.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Regional & Segment Strategy Errors</div>
+    <div class="errors-list" style="margin-bottom:24px">
+
+      <div class="error-card" style="--c:var(--coral)">
+        <div class="error-icon-wrap">🗺️</div>
+        <div class="error-body">
+          <div class="error-body-title">East Region Running at a Loss <span class="severity sev-high">● Critical</span></div>
+          <div class="error-desc">The East region is the highest-revenue region (₹36.6L) but also generates a net loss of −₹83,130. This suggests aggressive discounting or high return rates in East. The region has the highest volume but the worst profitability — a dangerous combination that masks underlying problems.</div>
+          <div class="error-fix">Conduct a deep-dive audit on East region orders. Identify top loss-making order types. Consider a 90-day discount freeze in East to reset pricing norms.</div>
+        </div>
+      </div>
+
+      <div class="error-card" style="--c:var(--gold)">
+        <div class="error-icon-wrap">👥</div>
+        <div class="error-body">
+          <div class="error-body-title">Neglecting Home Office Segment <span class="severity sev-med">● Medium</span></div>
+          <div class="error-desc">Home Office customers represent 18.3L in sales but only −₹7,700 profit. This segment is being served at essentially zero return. Without a dedicated pricing and product strategy for Home Office buyers, the business is wasting sales effort on a segment that contributes nothing to the bottom line.</div>
+          <div class="error-fix">Create a dedicated Home Office product bundle with curated high-margin items. Remove deep-discount eligibility for this segment or redirect effort to Corporate.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Operational Errors</div>
+    <div class="errors-list">
+
+      <div class="error-card" style="--c:var(--gold)">
+        <div class="error-icon-wrap">📦</div>
+        <div class="error-body">
+          <div class="error-body-title">No Seasonality Planning — Mid-Year Inventory Gaps <span class="severity sev-med">● Medium</span></div>
+          <div class="error-desc">January and February average under 8 orders per month while September averages 34. There is no evidence of dynamic inventory or staffing adjustments. This creates two risks: stockouts in Q4 (losing sales) and excess inventory costs in Q1-Q2 (wasting capital on slow-moving stock).</div>
+          <div class="error-fix">Implement seasonal demand forecasting. Begin Q4 inventory build-up in July. Run clearance promotions in Q1 to reduce excess stock efficiently.</div>
+        </div>
+      </div>
+
+      <div class="error-card" style="--c:var(--blue)">
+        <div class="error-icon-wrap">🚚</div>
+        <div class="error-body">
+          <div class="error-body-title">Same Day Shipping Underutilised <span class="severity sev-low">● Low</span></div>
+          <div class="error-desc">Only 27 of 500 orders (5.4%) use Same Day shipping. This premium tier is likely under-marketed. Same Day delivery commands a price premium that can offset discounts elsewhere, yet it represents a tiny fraction of orders — suggesting customers don't know it's available or the pricing is too steep.</div>
+          <div class="error-fix">Promote Same Day shipping prominently at checkout. Test a promotional period with discounted Same Day rates to build awareness and adoption.</div>
+        </div>
+      </div>
+
+      <div class="error-card" style="--c:var(--blue)">
+        <div class="error-icon-wrap">🔁</div>
+        <div class="error-body">
+          <div class="error-body-title">No Repeat Customer Retention Programme <span class="severity sev-low">● Low</span></div>
+          <div class="error-desc">The dataset has 358 unique customers across 481 orders — meaning many customers buy only once. There is no visible evidence of loyalty pricing, repeat-purchase incentives, or account management for high-value customers. Tom Boeckenhauer alone represents ₹5.8L in sales yet receives no differentiated treatment visible in the data.</div>
+          <div class="error-fix">Implement a top-100 customer account management programme. Offer loyalty pricing tiers that reward volume without blanket discounts.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Sales Tips — Atlas of Insights</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<div class="app-layout">
+  {% set active="tips" %}{% include "_nav.html" %}
+  <div class="page-content">
+    <div class="page-header">
+      <h1 class="page-title"><span class="t1">Tips to</span><span class="t2">Improve Sales</span></h1>
+      <div class="page-meta"><p>Data-driven recommendations</p><p>Based on <span>Superstore dataset</span></p></div>
+    </div>
+
+    <div class="insight-alert">
+      <span style="font-size:1.1rem">💡</span>
+      <span style="font-size:0.8rem">These insights are directly derived from the dataset analysis. Each tip is backed by a specific data finding.</span>
+    </div>
+
+    <div class="section-label">Revenue & Profitability</div>
+    <div class="tips-grid">
+      <div class="tip-card" style="--c:var(--teal)">
+        <div class="tip-num">01</div>
+        <div class="tip-icon">🎯</div>
+        <div class="tip-title">Stop Over-Discounting on Technology</div>
+        <div class="tip-body">Technology has the highest revenue (₹41.9L) but negative profit (−₹2.85L). This is a direct result of heavy discounting. Capping discounts at 20% on Technology products could reclaim significant margin. The dataset shows a −0.26 correlation between discount and profit.</div>
+        <div class="tip-highlight">Data: Technology profit = −₹2,85,289</div>
+        <span class="tip-tag" style="--c:var(--teal);background:rgba(0,229,195,0.08);border-color:rgba(0,229,195,0.2)">High Impact</span>
+      </div>
+
+      <div class="tip-card" style="--c:var(--gold)">
+        <div class="tip-num">02</div>
+        <div class="tip-icon">📦</div>
+        <div class="tip-title">Push Office Supplies — Best Profit Ratio</div>
+        <div class="tip-body">Office Supplies delivers ₹3.28L profit on ₹20.4L sales — a 16% margin, far superior to other categories. Running targeted promotions and upselling accessories like Paper, Binders, and Labels will drive high-margin volume without eroding price.</div>
+        <div class="tip-highlight">Data: Office Supplies margin = 16.1%</div>
+        <span class="tip-tag" style="--c:var(--gold);background:rgba(245,200,66,0.08);border-color:rgba(245,200,66,0.2)">Quick Win</span>
+      </div>
+
+      <div class="tip-card" style="--c:var(--blue)">
+        <div class="tip-num">03</div>
+        <div class="tip-icon">🤝</div>
+        <div class="tip-title">Prioritise Corporate Segment</div>
+        <div class="tip-body">Corporate customers generate ₹21.8L sales with ₹2.75L profit (12.6% margin), while Consumer segment barely breaks even (−₹42K profit). Create loyalty programs, dedicated account managers, and bulk pricing for Corporate accounts to double down on what works.</div>
+        <div class="tip-highlight">Data: Corporate margin = 12.6% vs Consumer = −0.85%</div>
+        <span class="tip-tag" style="--c:var(--blue);background:rgba(77,166,255,0.08);border-color:rgba(77,166,255,0.2)">Strategic</span>
+      </div>
+
+      <div class="tip-card" style="--c:var(--purple)">
+        <div class="tip-num">04</div>
+        <div class="tip-icon">🗺️</div>
+        <div class="tip-title">Expand in the South Region</div>
+        <div class="tip-body">South region achieves the best profit ratio of all regions (₹2.14L profit on ₹12.89L sales = 16.6% margin). It's the most efficient region yet has the second-lowest sales volume. Targeted marketing investment in South could yield outsized returns.</div>
+        <div class="tip-highlight">Data: South profit margin = 16.6% (best region)</div>
+        <span class="tip-tag" style="--c:var(--purple);background:rgba(167,139,250,0.08);border-color:rgba(167,139,250,0.2)">Growth</span>
+      </div>
+
+      <div class="tip-card" style="--c:var(--green)">
+        <div class="tip-num">05</div>
+        <div class="tip-icon">📱</div>
+        <div class="tip-title">Lead with Phones — Top Profitable Sub-Category</div>
+        <div class="tip-body">Phones is the single most profitable sub-category at ₹1.91L. Cross-selling phone accessories (which also show strong margins) creates a natural product bundle opportunity. Feature phones prominently in promotions and bundle with accessories for a higher AOV.</div>
+        <div class="tip-highlight">Data: Phones profit = ₹1,91,701</div>
+        <span class="tip-tag" style="--c:var(--green);background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.2)">Top Performer</span>
+      </div>
+
+      <div class="tip-card" style="--c:var(--orange)">
+        <div class="tip-num">06</div>
+        <div class="tip-icon">🗓️</div>
+        <div class="tip-title">Capitalise on Q4 Demand Surge</div>
+        <div class="tip-body">Order volume spikes dramatically in Q4 — September alone sees 34 orders vs single-digit months mid-year. Pre-loading inventory, running Q4 campaigns from August, and staffing up logistics for September–December can capture maximum seasonal demand without stockouts.</div>
+        <div class="tip-highlight">Data: Sept 2017 = 34 orders vs Jan = 7 orders</div>
+        <span class="tip-tag" style="--c:var(--orange);background:rgba(251,146,60,0.08);border-color:rgba(251,146,60,0.2)">Seasonal</span>
+      </div>
+    </div>
+
+    <div class="section-label">Shipping & Operations</div>
+    <div class="tips-grid">
+      <div class="tip-card" style="--c:var(--teal)">
+        <div class="tip-num">07</div>
+        <div class="tip-icon">🚚</div>
+        <div class="tip-title">Optimise Standard Class Dependency</div>
+        <div class="tip-body">289 out of 500 orders (57.8%) use Standard Class shipping. While cost-effective, a one-size shipping strategy misses upsell opportunities. Offer First Class as a paid upgrade at checkout — even 15% conversion would generate meaningful new revenue on express delivery fees.</div>
+        <div class="tip-highlight">Data: Standard Class = 57.8% of all orders</div>
+        <span class="tip-tag" style="--c:var(--teal);background:rgba(0,229,195,0.08);border-color:rgba(0,229,195,0.2)">Operations</span>
+      </div>
+
+      <div class="tip-card" style="--c:var(--gold)">
+        <div class="tip-num">08</div>
+        <div class="tip-icon">🏙️</div>
+        <div class="tip-title">Double Down on New York & California</div>
+        <div class="tip-body">New York (₹18.6L) and California (₹14.0L) account for over 30% of total revenue. Dedicated regional sales reps, state-specific promotions, and faster local delivery SLAs in these two states will protect and grow the most valuable geography in the portfolio.</div>
+        <div class="tip-highlight">Data: NY + CA = 30.2% of total sales</div>
+        <span class="tip-tag" style="--c:var(--gold);background:rgba(245,200,66,0.08);border-color:rgba(245,200,66,0.2)">Geographic</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

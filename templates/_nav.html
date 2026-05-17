@@ -1,0 +1,37 @@
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="s-logo-icon">🗺️</div>
+    <div class="s-logo-name">Atlas</div>
+    <div class="s-logo-sub">of Insights</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a href="/dashboard" class="nav-item {% if active=='dashboard' %}active{% endif %}">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <a href="/analytics" class="nav-item {% if active=='analytics' %}active{% endif %}">
+      <span class="nav-icon">🔍</span> Analytics
+    </a>
+    <div class="nav-section-label">Insights</div>
+    <a href="/tips" class="nav-item {% if active=='tips' %}active{% endif %}">
+      <span class="nav-icon">💡</span> Sales Tips
+    </a>
+    <a href="/errors" class="nav-item {% if active=='errors' %}active{% endif %}">
+      <span class="nav-icon">⚠️</span> Common Errors
+    </a>
+    <div class="nav-section-label">AI</div>
+    <a href="/chatbot" class="nav-item {% if active=='chatbot' %}active{% endif %}">
+      <span class="nav-icon">🤖</span> AI Assistant
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-avatar">{{ user[0] }}</div>
+      <div>
+        <div class="user-name">{{ user }}</div>
+        <div class="user-role">Analyst</div>
+      </div>
+    </div>
+    <a href="/logout" class="logout-btn">⏻ Sign out</a>
+  </div>
+</div>

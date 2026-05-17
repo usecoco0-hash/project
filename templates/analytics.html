@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Analytics — Atlas of Insights</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<div class="app-layout">
+  {% set active="analytics" %}{% include "_nav.html" %}
+  <div class="page-content">
+    <div class="page-header">
+      <h1 class="page-title"><span class="t1">Detailed</span><span class="t2">Analytics</span></h1>
+      <div class="page-meta"><p>Orders · Shipping · Products</p><p>Currency: <span>₹ INR</span></p></div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+      <div class="filter-group"><span class="filter-label">Search</span>
+        <input class="filter-input" id="fSearch" placeholder="Order ID / Customer / Product / City…" type="text"/>
+      </div>
+      <div class="filter-divider"></div>
+      <div class="filter-group"><span class="filter-label">Category</span>
+        <select class="filter-select" id="fCat">
+          <option value="All">All Categories</option>
+          {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="filter-group"><span class="filter-label">Sub-Category</span>
+        <select class="filter-select" id="fSub">
+          <option value="All">All Sub-Cats</option>
+          {% for s in subcats %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="filter-divider"></div>
+      <div class="filter-group"><span class="filter-label">Ship Mode</span>
+        <select class="filter-select" id="fShip">
+          <option value="All">All Modes</option>
+          {% for s in ship_modes %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="filter-group"><span class="filter-label">Region</span>
+        <select class="filter-select" id="fRegion">
+          <option value="All">All Regions</option>
+          {% for r in regions %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="filter-group"><span class="filter-label">State</span>
+        <select class="filter-select" id="fState">
+          <option value="All">All States</option>
+          {% for s in states %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="filter-divider"></div>
+      <div class="spinner" id="spinner"></div>
+    </div>
+
+    <!-- Summary stats -->
+    <div class="analytics-stats">
+      <div class="stat-pill" style="--c:var(--gold)"><div class="stat-pill-val" id="sTotalRows">—</div><div class="stat-pill-label">Matching Rows</div></div>
+      <div class="stat-pill" style="--c:var(--teal)"><div class="stat-pill-val" id="sTotalSales">—</div><div class="stat-pill-label">Total Sales</div></div>
+      <div class="stat-pill" style="--c:var(--green)"><div class="stat-pill-val" id="sTotalProfit">—</div><div class="stat-pill-label">Total Profit</div></div>
+      <div class="stat-pill" style="--c:var(--blue)"><div class="stat-pill-val" id="sAvgShip">—</div><div class="stat-pill-label">Avg Ship Days</div></div>
+      <div class="stat-pill" style="--c:var(--coral)"><div class="stat-pill-val" id="sLossCount">—</div><div class="stat-pill-label">Loss Orders</div></div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <div class="table-toolbar-left">
+          <div class="table-count">Showing <b id="tblCountLabel">—</b> results</div>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:0.6rem;color:var(--muted)">Click column headers to sort</div>
+      </div>
+      <div class="tbl-container">
+        <table id="mainTable">
+          <thead>
+            <tr>
+              <th data-col="order_id">Order ID</th>
+              <th data-col="order_date">Order Date</th>
+              <th data-col="ship_date">Ship Date</th>
+              <th data-col="ship_days" class="col-days">Days</th>
+              <th data-col="ship_mode">Ship Mode</th>
+              <th data-col="customer_id">Customer ID</th>
+              <th data-col="customer_name">Customer Name</th>
+              <th data-col="segment">Segment</th>
+              <th data-col="city">City</th>
+              <th data-col="state">State</th>
+              <th data-col="postal_code">Postal</th>
+              <th data-col="region">Region</th>
+              <th data-col="category">Category</th>
+              <th data-col="sub_category">Sub-Category</th>
+              <th data-col="product_name">Product Name</th>
+              <th data-col="sales">Sales (₹)</th>
+              <th data-col="quantity">Qty</th>
+              <th data-col="discount">Disc.</th>
+              <th data-col="profit">Profit (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="tblBody">
+            <tr><td colspan="19" style="text-align:center;padding:40px;color:var(--muted);font-family:var(--font-mono)">Loading data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <div class="page-info" id="pageInfo">—</div>
+        <div class="page-btns" id="pageBtns"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPage=1,totalRows=0,currentData=[],sortCol='order_date',sortAsc=true;
+const perPage=20;
+
+function fmt(n){const a=Math.abs(n);if(a>=1e7)return'₹'+(n/1e7).toFixed(2)+'Cr';if(a>=1e5)return'₹'+(n/1e5).toFixed(1)+'L';if(a>=1e3)return'₹'+(n/1e3).toFixed(1)+'K';return'₹'+n.toFixed(0)}
+
+function shipBadge(m){const map={'Standard Class':'badge-std','First Class':'badge-first','Second Class':'badge-second','Same Day':'badge-same'};return`<span class="badge ${map[m]||''}">${m}</span>`}
+function catBadge(c){const map={'Furniture':'badge-furn','Technology':'badge-tech','Office Supplies':'badge-off'};return`<span class="badge ${map[c]||''}">${c}</span>`}
+function dayClass(d){return d<=2?'days-fast':d<=5?'days-mid':'days-slow'}
+
+function buildRows(rows){
+  if(!rows.length)return'<tr><td colspan="19" style="text-align:center;padding:40px;color:var(--muted);font-family:var(--font-mono)">No records match the current filters.</td></tr>';
+  return rows.map(r=>`<tr>
+    <td class="col-order">${r.order_id}</td>
+    <td>${r.order_date}</td>
+    <td>${r.ship_date}</td>
+    <td class="col-days"><span class="${dayClass(r.ship_days)}" style="font-family:var(--font-mono);font-size:0.72rem;font-weight:600">${r.ship_days}d</span></td>
+    <td>${shipBadge(r.ship_mode)}</td>
+    <td class="col-cid">${r.customer_id}</td>
+    <td style="font-weight:500">${r.customer_name}</td>
+    <td><span class="badge badge-second" style="background:rgba(167,139,250,0.1);color:var(--purple)">${r.segment}</span></td>
+    <td>${r.city}</td>
+    <td>${r.state}</td>
+    <td style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted)">${r.postal_code}</td>
+    <td style="font-family:var(--font-mono);font-size:0.7rem">${r.region}</td>
+    <td>${catBadge(r.category)}</td>
+    <td style="color:var(--muted);font-size:0.75rem">${r.sub_category}</td>
+    <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;font-size:0.75rem" title="${r.product_name}">${r.product_name}</td>
+    <td style="font-family:var(--font-mono);color:var(--gold);font-size:0.72rem">${fmt(r.sales)}</td>
+    <td style="text-align:center;font-family:var(--font-mono)">${r.quantity}</td>
+    <td style="font-family:var(--font-mono);text-align:center;color:${r.discount==='0%'?'var(--muted)':'var(--coral)'}">${r.discount}</td>
+    <td class="${r.profit>=0?'profit-pos':'profit-neg'}" style="font-family:var(--font-mono);font-size:0.72rem">${fmt(r.profit)}</td>
+  </tr>`).join('');
+}
+
+function buildPagination(total,page){
+  const totalPages=Math.ceil(total/perPage);
+  document.getElementById('pageInfo').textContent=`Page ${page} of ${totalPages} (${total} records)`;
+  const btns=document.getElementById('pageBtns');
+  btns.innerHTML='';
+  const addBtn=(label,pg,disabled,active)=>{
+    const b=document.createElement('button');
+    b.className='page-btn'+(active?' active':'');
+    b.textContent=label;b.disabled=disabled;
+    b.onclick=()=>loadPage(pg);
+    btns.appendChild(b);
+  };
+  addBtn('←',page-1,page===1,false);
+  const start=Math.max(1,page-2),end=Math.min(totalPages,page+2);
+  if(start>1){addBtn('1',1,false,false);if(start>2){const s=document.createElement('span');s.textContent='…';s.style.cssText='color:var(--muted);padding:0 4px;font-size:0.75rem;align-self:center';btns.appendChild(s)}}
+  for(let i=start;i<=end;i++)addBtn(i,i,false,i===page);
+  if(end<totalPages){if(end<totalPages-1){const s=document.createElement('span');s.textContent='…';s.style.cssText='color:var(--muted);padding:0 4px;font-size:0.75rem;align-self:center';btns.appendChild(s)}addBtn(totalPages,totalPages,false,false)}
+  addBtn('→',page+1,page===totalPages,false);
+}
+
+function loadPage(page){currentPage=page;loadData()}
+
+let debounceTimer;
+function loadData(){
+  clearTimeout(debounceTimer);
+  debounceTimer=setTimeout(()=>{
+    document.getElementById('spinner').classList.add('on');
+    const params=new URLSearchParams({
+      category:document.getElementById('fCat').value,
+      subcat:document.getElementById('fSub').value,
+      ship_mode:document.getElementById('fShip').value,
+      region:document.getElementById('fRegion').value,
+      state:document.getElementById('fState').value,
+      search:document.getElementById('fSearch').value,
+      page:currentPage
+    });
+    fetch('/analytics-data?'+params).then(r=>r.json()).then(d=>{
+      document.getElementById('tblBody').innerHTML=buildRows(d.rows);
+      document.getElementById('tblCountLabel').textContent=d.total;
+      document.getElementById('sTotalRows').textContent=d.stats.total_rows;
+      document.getElementById('sTotalSales').textContent=fmt(d.stats.total_sales);
+      document.getElementById('sTotalProfit').textContent=fmt(d.stats.total_profit);
+      document.getElementById('sAvgShip').textContent=d.stats.avg_ship_days+'d';
+      document.getElementById('sLossCount').textContent=d.stats.loss_count;
+      buildPagination(d.total,d.page);
+      document.getElementById('spinner').classList.remove('on');
+    }).catch(()=>document.getElementById('spinner').classList.remove('on'));
+  },280);
+}
+
+// Sort on header click (client-side on current page data)
+document.querySelectorAll('thead th').forEach(th=>{
+  th.addEventListener('click',()=>{
+    document.querySelectorAll('thead th').forEach(t=>t.classList.remove('sorted','asc'));
+    th.classList.add('sorted');
+    if(sortCol===th.dataset.col){sortAsc=!sortAsc;if(sortAsc)th.classList.add('asc')}
+    else{sortCol=th.dataset.col;sortAsc=false}
+    currentPage=1;loadData();
+  });
+});
+
+['fCat','fSub','fShip','fRegion','fState'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{currentPage=1;loadData()}));
+document.getElementById('fSearch').addEventListener('input',()=>{currentPage=1;loadData()});
+loadData();
+</script>
+</body>
+</html>
